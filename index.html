@@ -893,6 +893,8 @@
         alertBox.classList.remove("show");
 
         var p = new URLSearchParams();
+        p.append("pageHistory", "0,1,2,3,4,5");
+        p.append("fvv", "1");
         p.append("entry.6032096", $("fNama").value.trim());
         p.append("entry.1824145400", $("fNip").value.trim());
         p.append("entry.496978466", $("fJabatan").value);
