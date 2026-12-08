@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Formulir Lembar Pengamatan Proses Belajar</title>
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --surface: #ffffff;
+        --surface-2: #eef2f6;
+        --ink: #16222e;
+        --ink-soft: #435364;
+        --line: #d5dde5;
+        --accent: #17457c;
+        --accent-ink: #ffffff;
+        --accent-soft: #e3ecf6;
+        --stage-1: #b45309;
+        --stage-2: #1d6fb8;
+        --stage-3: #1e7a46;
+        --danger: #b3261e;
+        --danger-bg: #fdecea;
+        --ok: #1e7a46;
+        --ok-bg: #e7f4ec;
+        --radius: 12px;
+        --shadow: 0 1px 3px rgba(16, 34, 52, .10), 0 4px 14px rgba(16, 34, 52, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e141b;
+          --surface: #17222d;
+          --surface-2: #1e2c3a;
+          --ink: #e8eef4;
+          --ink-soft: #a7b6c4;
+          --line: #33465a;
+          --accent: #5b9bd9;
+          --accent-ink: #0b1520;
+          --accent-soft: #22374d;
+          --stage-1: #e0a458;
+          --stage-2: #6db3e8;
+          --stage-3: #5cc48a;
+          --danger: #f2a49e;
+          --danger-bg: #3d2321;
+          --ok: #5cc48a;
+          --ok-bg: #1d3328;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, input:not([type="checkbox"]) { min-height: 44px; }
+      .wrap { max-width: 780px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      header.doc-head { margin-bottom: 18px; }
+      header.doc-head .instansi {
+        font-size: .8rem; letter-spacing: .04em; text-transform: uppercase;
+        color: var(--ink-soft); margin: 0 0 4px;
+      }
+      header.doc-head h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.55rem; line-height: 1.25; margin: 0 0 6px; font-weight: 700;
+      }
+      header.doc-head p.lead { margin: 0; color: var(--ink-soft); font-size: .95rem; }
+
+      /* Stepper */
+      nav.stepper {
+        display: flex; flex-wrap: wrap; gap: 4px; margin: 18px 0 20px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 6px; box-shadow: var(--shadow);
+      }
+      nav.stepper button {
+        flex: 1 0 auto; border: 0; background: transparent; color: var(--ink-soft);
+        font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+        padding: 8px 10px; border-radius: 8px; display: flex; align-items: center; gap: 7px;
+        min-height: 44px; white-space: nowrap;
+      }
+      nav.stepper button .num {
+        width: 24px; height: 24px; border-radius: 50%; flex: 0 0 auto;
+        border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center;
+        font-size: .78rem; font-weight: 700;
+      }
+      nav.stepper button.active { background: var(--accent-soft); color: var(--ink); }
+      nav.stepper button.active .num { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+      nav.stepper button.done .num { border-color: var(--ok); background: var(--ok); color: #fff; }
+
+      section.step { display: none; }
+      section.step.current { display: block; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 20px 18px; margin-bottom: 16px;
+      }
+      .card h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.2rem; margin: 0 0 4px;
+      }
+      .card h3 { font-size: 1.02rem; margin: 22px 0 8px; }
+      .card h3:first-of-type { margin-top: 6px; }
+      .hint { color: var(--ink-soft); font-size: .9rem; margin: 0 0 14px; }
+      ol.petunjuk { margin: 0 0 6px; padding-left: 1.3em; color: var(--ink-soft); font-size: .92rem; }
+      ol.petunjuk li { margin-bottom: 4px; }
+
+      .field { margin-bottom: 16px; }
+      .field:last-child { margin-bottom: 0; }
+      label.flabel { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+      label.flabel .req { color: var(--danger); }
+      .field input[type="text"], .field select {
+        width: 100%; font: inherit; color: var(--ink);
+        background: var(--surface); border: 1.5px solid var(--line);
+        border-radius: 9px; padding: 10px 12px;
+      }
+      .field input[type="text"]:focus, .field select:focus {
+        outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent);
+      }
+      .field.invalid input[type="text"], .field.invalid select { border-color: var(--danger); }
+      .field .err { display: none; color: var(--danger); font-size: .85rem; margin-top: 5px; }
+      .field.invalid .err { display: block; }
+      .tgl-display {
+        background: var(--surface-2); border: 1.5px solid var(--line); border-radius: 9px;
+        padding: 10px 12px; min-height: 44px; display: flex; align-items: center;
+      }
+      .gps-row { display: flex; gap: 8px; }
+      .gps-row input { flex: 1 1 auto; min-width: 0; }
+      .gps-status { font-size: .85rem; margin-top: 6px; color: var(--ink-soft); min-height: 1.2em; }
+      .gps-status.ok { color: var(--ok); }
+      .gps-status.warn { color: var(--stage-1); }
+
+      /* Checkbox rows */
+      .check-list { display: flex; flex-direction: column; gap: 6px; }
+      label.check {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--surface-2); border: 1.5px solid transparent;
+        border-radius: 9px; padding: 10px 12px; cursor: pointer;
+        min-height: 44px; font-size: .95rem;
+      }
+      label.check input[type="checkbox"] {
+        width: 21px; height: 21px; flex: 0 0 auto; margin: 1px 0 0;
+        accent-color: var(--accent); cursor: pointer;
+      }
+      label.check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+      label.check.statement { background: var(--surface); border-color: var(--line); }
+      label.check.statement:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+
+      .stage-head {
+        display: flex; align-items: center; gap: 8px; margin: 16px 0 8px;
+        font-weight: 700; font-size: .92rem;
+      }
+      .stage-head .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+      .stage-1 .dot { background: var(--stage-1); } .stage-1 { color: var(--stage-1); }
+      .stage-2 .dot { background: var(--stage-2); } .stage-2 { color: var(--stage-2); }
+      .stage-3 .dot { background: var(--stage-3); } .stage-3 { color: var(--stage-3); }
+      .stage-head .stage-name { color: inherit; }
+
+      .aspect-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .aspect-count { font-size: .8rem; color: var(--ink-soft); white-space: nowrap; }
+
+      /* Nav buttons */
+      .navrow { display: flex; gap: 10px; margin-top: 4px; }
+      .btn {
+        font: inherit; font-weight: 600; cursor: pointer; border-radius: 10px;
+        padding: 11px 18px; min-height: 48px; border: 1.5px solid var(--line);
+        background: var(--surface); color: var(--ink);
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.grow { flex: 1 1 auto; }
+      .btn.small { min-height: 44px; padding: 8px 14px; font-size: .9rem; }
+      .btn:disabled { opacity: .55; cursor: not-allowed; }
+      .btn:focus-visible, nav.stepper button:focus-visible, label.check:focus-within {
+        outline: 2px solid var(--accent); outline-offset: 2px;
+      }
+
+      /* Review */
+      dl.summary { margin: 0; }
+      dl.summary .row { display: grid; grid-template-columns: 170px 1fr; gap: 4px 14px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+      dl.summary .row:last-child { border-bottom: 0; }
+      dl.summary dt { color: var(--ink-soft); font-size: .9rem; }
+      dl.summary dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+      @media (max-width: 560px) {
+        dl.summary .row { grid-template-columns: 1fr; gap: 0; }
+        dl.summary dd { margin-bottom: 2px; }
+      }
+      .sum-group { margin: 14px 0 0; }
+      .sum-group h4 { margin: 0 0 4px; font-size: .95rem; }
+      .sum-group ul { margin: 0; padding-left: 1.25em; font-size: .93rem; }
+      .sum-group li { margin-bottom: 2px; }
+      .sum-empty { color: var(--ink-soft); font-size: .9rem; font-style: italic; }
+
+      .sig-wrap { margin-top: 6px; }
+      .sig-box {
+        border: 2px dashed var(--line); border-radius: 10px; background: var(--surface);
+        position: relative; overflow: hidden;
+      }
+      .sig-box canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+      .sig-box .sig-placeholder {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        color: var(--ink-soft); font-size: .9rem; pointer-events: none; text-align: center; padding: 0 12px;
+      }
+      .sig-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+      .note { font-size: .85rem; color: var(--ink-soft); margin-top: 6px; }
+
+      .alert {
+        display: none; border-radius: 10px; padding: 13px 15px; margin-bottom: 16px;
+        font-size: .93rem;
+      }
+      .alert.show { display: block; }
+      .alert.error { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+      .alert ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+      .thanks { text-align: center; padding: 38px 22px; }
+      .thanks .mark {
+        width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 16px;
+        background: var(--ok-bg); color: var(--ok);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .thanks h2 { font-family: Georgia, serif; margin: 0 0 8px; font-size: 1.35rem; }
+      .thanks p { color: var(--ink-soft); margin: 0 auto 18px; max-width: 46ch; }
+      .sending { display: none; align-items: center; gap: 10px; justify-content: center; color: var(--ink-soft); font-size: .92rem; margin-top: 10px; }
+      .sending.show { display: flex; }
+      .spinner {
+        width: 18px; height: 18px; border-radius: 50%; flex: 0 0 auto;
+        border: 3px solid var(--line); border-top-color: var(--accent);
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="doc-head">
+        <p class="instansi">Dinas Pendidikan Kota Sungai Penuh</p>
+        <h1>Lembar Pengamatan Proses Belajar</h1>
+        <p class="lead">Instrumen pemantauan pembelajaran mendalam untuk Pemonev Kepala Bidang GTK dan Pengawas Sekolah. Isi setiap bagian sesuai kondisi sebenar-benarnya di satuan pendidikan.</p>
+      </header>
+
+      <nav class="stepper" id="stepper" aria-label="Langkah pengisian"></nav>
+
+      <form id="mainForm" novalidate>
+        <!-- LANGKAH 1: IDENTITAS -->
+        <section class="step" data-step="0">
+          <div class="card">
+            <h2>Identitas Pemonev &amp; Satuan Pendidikan</h2>
+            <p class="hint">Instrumen ini diisi oleh Pemonev Kabid GTK dan Pengawas. Kolom bertanda <span style="color:var(--danger)">*</span> wajib diisi.</p>
+
+            <div class="field" data-required="fNama">
+              <label class="flabel" for="fNama">Nama Pemonev <span class="req">*</span></label>
+              <input type="text" id="fNama" autocomplete="name" placeholder="Nama lengkap pemonev" />
+              <p class="err">Nama Pemonev belum diisi.</p>
+            </div>
+            <div class="field" data-required="fNip">
+              <label class="flabel" for="fNip">NIP <span class="req">*</span></label>
+              <input type="text" id="fNip" inputmode="numeric" autocomplete="off" placeholder="Contoh: 198001012005011001" />
+              <p class="err">NIP belum diisi.</p>
+            </div>
+            <div class="field" data-required="fJabatan">
+              <label class="flabel" for="fJabatan">Jabatan <span class="req">*</span></label>
+              <select id="fJabatan">
+                <option value="">— Pilih jabatan —</option>
+                <option value="Kepala Bidang">Kepala Bidang</option>
+                <option value="Pengawas">Pengawas</option>
+              </select>
+              <p class="err">Jabatan belum dipilih.</p>
+            </div>
+            <div class="field" data-required="fSekolah">
+              <label class="flabel" for="fSekolah">Nama Satuan Pendidikan <span class="req">*</span></label>
+              <input type="text" id="fSekolah" autocomplete="off" placeholder="Contoh: SDN 001 Sungai Penuh" />
+              <p class="err">Nama Satuan Pendidikan belum diisi.</p>
+            </div>
+            <div class="field" data-required="fKab">
+              <label class="flabel" for="fKab">Kabupaten/Kota <span class="req">*</span></label>
+              <div class="gps-row">
+                <input type="text" id="fKab" autocomplete="off" placeholder="Terdeteksi otomatis dari GPS, atau ketik manual" />
+                <button type="button" class="btn small" id="btnGps">Deteksi Ulang</button>
+              </div>
+              <p class="gps-status" id="gpsStatus">Mendeteksi lokasi…</p>
+              <p class="err">Kabupaten/Kota belum terisi. Aktifkan GPS atau ketik manual.</p>
+            </div>
+            <div class="field">
+              <span class="flabel">Tanggal Pengisian</span>
+              <div class="tgl-display" id="tglDisplay">—</div>
+            </div>
+            <div class="field" data-required="fResponden">
+              <label class="flabel" for="fResponden">Responden <span class="req">*</span></label>
+              <select id="fResponden">
+                <option value="">— Pilih responden —</option>
+                <option value="Kepala Sekolah">Kepala Sekolah</option>
+                <option value="Guru">Guru</option>
+              </select>
+              <p class="err">Responden belum dipilih.</p>
+            </div>
+            <div class="field" data-required="fDimonev">
+              <label class="flabel" for="fDimonev" id="lblDimonev">Nama yang Dimonev <span class="req">*</span></label>
+              <input type="text" id="fDimonev" autocomplete="off" placeholder="Nama lengkap" />
+              <p class="err">Nama yang dimonev belum diisi.</p>
+            </div>
+          </div>
+          <div class="navrow">
+            <button type="button" class="btn primary grow" data-next>Lanjut ke Pengamatan</button>
+          </div>
+        </section>
+
+        <!-- LANGKAH 2: A. PENGAMATAN -->
+        <section class="step" data-step="1">
+          <div class="card">
+            <h2>A. Lembar Pengamatan Proses Belajar</h2>
+            <p class="hint" style="margin-bottom:8px"><strong>Petunjuk instrumen:</strong></p>
+            <ol class="petunjuk">
+              <li>Metode pengisian instrumen dilakukan dengan observasi pembelajaran di satuan pendidikan.</li>
+              <li>Instrumen ini terdiri dari 3 (tiga) tahapan yaitu Mulai Tumbuh, Berkembang dan Tertanam.</li>
+              <li>Silahkan di ceklist tahapan perkembangan guru sesuai dengan hasil pengamatan pembelajaran yang sebenar-benarnya.</li>
+              <li>Ceklist dapat dilakukan lebih dari satu untuk setiap tahap.</li>
+              <li>Satu guru misalnya untuk aspek Rasa Ingin Tahu dapat berada pada semua posisi misalnya sebagian pada Mulai Tumbuh, Sebagian Berkembang dan sebagian lagi Tertanam.</li>
+            </ol>
+          </div>
+          <div id="aspekContainer"></div>
+          <div class="navrow">
+            <button type="button" class="btn" data-prev>Kembali</button>
+            <button type="button" class="btn primary grow" data-next>Lanjut ke Wawancara Guru</button>
+          </div>
+        </section>
+
+        <!-- LANGKAH 3: B. WAWANCARA GURU -->
+        <section class="step" data-step="2">
+          <div class="card">
+            <h2>B. Lembar Wawancara Guru</h2>
+            <p class="hint">Pilih jawaban yang sesuai dengan hasil wawancara bersama guru. Bagian ini boleh dikosongkan jika tidak diisi.</p>
+            <h3>1. Metode/Cara Guru Mengembangkan Diri</h3>
+            <div class="check-list" id="b1List"></div>
+            <div class="field" style="margin-top:12px">
+              <label class="flabel" for="b1Lainnya">Lainnya</label>
+              <input type="text" id="b1Lainnya" placeholder="Tuliskan jika ada metode pengembangan diri lainnya" />
+            </div>
+            <h3>2. Dukungan Kepala Sekolah dalam Implementasi Pembelajaran Mendalam</h3>
+            <div class="check-list" id="b2List"></div>
+          </div>
+          <div class="navrow">
+            <button type="button" class="btn" data-prev>Kembali</button>
+            <button type="button" class="btn primary grow" data-next>Lanjut ke Wawancara Kepala Sekolah</button>
+          </div>
+        </section>
+
+        <!-- LANGKAH 4: C. WAWANCARA KEPALA SEKOLAH -->
+        <section class="step" data-step="3">
+          <div class="card">
+            <h2>C. Lembar Wawancara Kepala Sekolah</h2>
+            <p class="hint">Dukungan kepala sekolah dalam implementasi pembelajaran mendalam. Bagian ini boleh dikosongkan jika tidak diisi.</p>
+            <div class="check-list" id="cList"></div>
+            <div class="field" style="margin-top:12px">
+              <label class="flabel" for="cLainnya">Dan lain-lain, sebutkan</label>
+              <input type="text" id="cLainnya" placeholder="Tuliskan bentuk dukungan lainnya…" />
+            </div>
+          </div>
+          <div class="navrow">
+            <button type="button" class="btn" data-prev>Kembali</button>
+            <button type="button" class="btn primary grow" data-next>Lanjut ke Reviu &amp; Kirim</button>
+          </div>
+        </section>
+
+        <!-- LANGKAH 5: REVIU & KIRIM -->
+        <section class="step" data-step="4">
+          <div class="alert error" id="submitAlert" role="alert"></div>
+          <div class="card">
+            <h2>Reviu Isian</h2>
+            <p class="hint">Periksa kembali ringkasan isian Anda sebelum mengirim.</p>
+            <dl class="summary" id="sumIdentitas"></dl>
+            <div id="sumGroups"></div>
+          </div>
+
+          <div class="card">
+            <h2>Pernyataan &amp; Tanda Tangan</h2>
+            <div class="check-list">
+              <label class="check statement">
+                <input type="checkbox" id="chkPernyataan" />
+                <span>Saya menyatakan bahwa data hasil pengamatan proses belajar dan/atau wawancara yang diisikan pada instrumen ini telah direviu dan sesuai dengan kondisi sebenar-benarnya di satuan pendidikan.</span>
+              </label>
+            </div>
+
+            <div class="sig-wrap">
+              <span class="flabel" style="display:block;font-weight:600;margin:18px 0 6px">Tanda Tangan Pemonev <span class="req" style="color:var(--danger)">*</span></span>
+              <div class="sig-box">
+                <canvas id="sigCanvas" width="640" height="220" aria-label="Kotak tanda tangan"></canvas>
+                <div class="sig-placeholder" id="sigPlaceholder">Gambar tanda tangan Anda di dalam kotak ini<br />(dengan jari atau mouse)</div>
+              </div>
+              <div class="sig-actions">
+                <button type="button" class="btn small" id="btnClearSig">Ulangi Tanda Tangan</button>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:14px" data-required="fNamaJelas">
+              <label class="flabel" for="fNamaJelas">Nama Jelas Pemonev <span class="req">*</span></label>
+              <input type="text" id="fNamaJelas" autocomplete="name" placeholder="Nama lengkap sesuai tanda tangan" />
+              <p class="err">Nama jelas pemonev belum diisi.</p>
+            </div>
+
+            <div class="check-list" style="margin-top:16px">
+              <label class="check statement">
+                <input type="checkbox" id="chkIzin" />
+                <span>Saya mengizinkan data isian saya, termasuk tanda tangan digital saya, diteruskan ke formulir resmi BGTK Jambi.</span>
+              </label>
+            </div>
+            <p class="note">Data diteruskan oleh Dinas Pendidikan Kota Sungai Penuh ke formulir resmi BGTK Jambi untuk keperluan pemantauan pembelajaran mendalam.</p>
+          </div>
+
+          <div class="navrow">
+            <button type="button" class="btn" data-prev>Kembali</button>
+            <button type="submit" class="btn primary grow" id="btnSubmit">Kirim Data</button>
+          </div>
+          <div class="sending" id="sendingRow"><span class="spinner"></span><span>Mengirim data… mohon tunggu.</span></div>
+        </section>
+      </form>
+
+      <!-- TERIMA KASIH -->
+      <section id="thanksView" hidden>
+        <div class="card thanks">
+          <div class="mark" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h2>Terima Kasih</h2>
+          <p id="thanksText">Data pengamatan Anda telah terkirim dan tercatat. Dinas Pendidikan Kota Sungai Penuh akan meneruskannya ke BGTK Jambi.</p>
+          <button type="button" class="btn" id="btnAgain">Isi Formulir Baru</button>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ============ DATA INSTRUMEN ============ */
+      var TAHAP = ["Mulai Tumbuh", "Berkembang", "Tertanam"];
+      var ASPEK = [
+        {
+          nama: "1. Rasa Ingin Tahu",
+          entries: ["entry.682192343", "entry.2019763971", "entry.157109169"],
+          tahap: [
+            ["Murid mengajukan pertanyaan saat diminta.",
+             "Murid menunjukkan minat terhadap ide-ide baru.",
+             "Guru mengajukan pertanyaan untuk mendorong rasa ingin tahu murid.",
+             "Murid mulai menghubungkan pembelajaran baru dengan apa yang sudah mereka ketahui."],
+            ["Murid menyusun pertanyaan mereka sendiri.",
+             "Murid menyelidiki ide-ide di luar tugas yang sedang dikerjakan.",
+             "Pertanyaan-pertanyaan yang diajukan semakin membuka diskusi di kelas.",
+             "Murid mulai mencari bukti untuk menjawab pertanyaan mereka sendiri."],
+            ["Pertanyaan-pertanyaan Murid secara rutin mendorong proses pembelajaran.",
+             "Murid secara mandiri mengeksplorasi ide-ide dan menyelidiki berbagai permasalahan.",
+             "Rasa ingin tahu tetap terpilihara sepanjang proses pembelajaran.",
+             "Murid menggunakan pertanyaan untuk memperdalam pemahaman dan menguji asumsi."]
+          ]
+        },
+        {
+          nama: "2. Pembelajaran Berbasis Inkuiri",
+          entries: ["entry.532548548", "entry.814918919", "entry.1671832631"],
+          tahap: [
+            ["Guru secara jelas mendemonstrasikan proses mencari tahu atau penyelidikan.",
+             "Murid melakukan penyelidikan dengan bimbingan terstruktur.",
+             "Murid mengumpulkan informasi menggunakan strategi yang dipilih oleh guru.",
+             "Kriteria keberhasilan jelas dan ditinjau kembali secara berkala."],
+            ["Murid semakin mampu mengelola penyelidikan secara mandiri.",
+             "Murid mengumpulkan, membandingkan, dan mengevaluasi bukti.",
+             "Guru menggunakan pertanyaan dan asesmen formatif untuk memperluas pemikiran.",
+             "Murid menjelaskan dan membenarkan alasan mereka."],
+            ["Murid mengambil inisiatif penyelidikan yang autentik.",
+             "Murid mengkritisi bukti, perspektif/pandangan, dan asumsi/anggapan.",
+             "Penelusuran didorong oleh pertanyaan yang bermakna serta pengambilan keputusan berdasarkan bukti.",
+             "Murid menerapkan keterampilan penyelidikan dalam berbagai konteks pembelajaran."]
+          ]
+        },
+        {
+          nama: "3. Pola Pikir Bertumbuh",
+          entries: ["entry.350126043", "entry.1783095298", "entry.1920977751"],
+          tahap: [
+            ["Murid terdorong untuk mencoba tugas-tugas yang menantang.",
+             "Guru menunjukkan bahwa kesalahan merupakan bagian dari proses belajar.",
+             "Umpan balik diberikan secara tepat waktu dan berfokus pada perbaikan."],
+            ["Murid tetap gigih dalam menghadapi tantangan.",
+             "Murid menggunakan umpan balik untuk meningkatkan hasil kerja mereka.",
+             "Murid merefleksikan strategi yang membantu mencapai keberhasilan."],
+            ["Murid secara aktif mencari tantangan.",
+             "Murid menghargai umpan balik sebagai alat untuk berkembang.",
+             "Murid secara mandiri memantau dan menyesuaikan strategi belajar mereka sendiri."]
+          ]
+        },
+        {
+          nama: "4. Asesmen Untuk Pembelajaran",
+          entries: ["entry.1447913554", "entry.2091143176", "entry.240241200"],
+          tahap: [
+            ["Tujuan pembelajaran dan kriteria keberhasilan dijelaskan secara jelas.",
+             "Guru secara rutin memeriksa tingkat pemahaman.",
+             "Murid menerima umpan balik selama proses belajar."],
+            ["Murid menggunakan umpan balik untuk memperbaiki hasil kerja mereka.",
+             "Penilaian sesama teman dan penilaian diri menjadi praktik rutin di kelas.",
+             "Guru menyesuaikan pengajaran berdasarkan bukti pembelajaran."],
+            ["Murid memahami seperti apa hasil kerja yang berkualitas.",
+             "Murid memantau kemajuan belajarnya dan mengidentifikasi langkah selanjutnya.",
+             "Penilaian berkelanjutan memberikan masukan bagi proses pembelajarannya."]
+          ]
+        },
+        {
+          nama: "5. Pembelajaran Terhubung Dengan Dunia Nyata",
+          entries: ["entry.863382447", "entry.825563725", "entry.219607348"],
+          tahap: [
+            ["Murid mampu mengaitkan pembelajaran dan kehidupan sehari-hari.",
+             "Guru menggunakan contoh dan konteks yang relevan."],
+            ["Murid menerapkan pengetahuan dan keterampilan pada situasi nyata.",
+             "Murid menjelaskan mengapa pembelajaran mereka penting.",
+             "Pembelajaran menghubungkan berbagai mata pelajaran dengan pengalaman murid."],
+            ["Murid secara mandiri menerapkan pembelajaran ke konteks baru.",
+             "Murid mengidentifikasi peluang untuk berkontribusi pada masyarakat atau masa depan mereka.",
+             "Penerapan dalam kehidupan nyata memperkuat pemahaman konseptual."]
+          ]
+        },
+        {
+          nama: "6. Kemitraan",
+          entries: ["entry.911087957", "entry.1718753545", "entry.1436247807"],
+          tahap: [
+            ["Murid menyampaikan ide ketika diminta.",
+             "Guru secara sengaja memberikan kesempatan kepada Murid untuk menyampaikan pendapat.",
+             "Murid merasa aman untuk berpartisipasi."],
+            ["Murid berkolaborasi dalam pengambilan keputusan terkait pembelajaran.",
+             "Murid memberikan umpan balik yang membangun kepada teman sebaya.",
+             "Guru menyesuaikan pembelajaran berdasarkan masukan dari murid."],
+            ["Murid turut bertanggung jawab terhadap pembelajaran dan budaya kelas.",
+             "Murid turut memengaruhi perancangan dan peningkatan pembelajaran.",
+             "Kemitraan antara guru dan Murid dibangun secara bersifat autentik, bermakna timbal balik, dan berkelanjutan."]
+          ]
+        }
+      ];
+
+      var B1_OPSI = [
+        "Melalui komunitas belajar dalam sekolah",
+        "Melalui kelompok kerja antar sekolah",
+        "Melalui mentoring",
+        "Melalui coaching",
+        "Melalui belajar mandiri diruang GTK atau lainnya",
+        "Melalui mengikuti pelatihan"
+      ];
+      var DUKUNGAN_OPSI = [
+        "Menerbitkan SK komunitas belajar",
+        "Melaksanakan komunitas belajar seminggu sekali",
+        "Mengalokasikan anggaran mendukung pembelajaran mendalam",
+        "Memberikan kesempatan guru untuk mengembangkan diri",
+        "Melakukan kemitraan",
+        "Menjadi teladan/model atau contoh untuk guru",
+        "Memastikan lingkungan sekolah yang aman, nyaman dan menyenangkan"
+      ];
+      var C_OPSI = DUKUNGAN_OPSI.concat([
+        "Membentuk tim pengembang sekolah",
+        "Melakukan supervisi akademik",
+        "Coaching mentoring",
+        "Melakukan inkuiri kolaboratif di sekolah"
+      ]);
+
+      var TEKS_PERNYATAAN = "Saya menyatakan bahwa data hasil pengamatan proses belajar dan/atau wawancara yang diisikan pada instrumen ini telah direviu dan sesuai dengan kondisi sebenar-benarnya di satuan pendidikan.";
+      var TEKS_IZIN = "Saya mengizinkan data isian saya, termasuk tanda tangan digital saya, diteruskan ke formulir resmi BGTK Jambi.";
+      var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSch_2XZ4WkNdfVuesVh-hCPw5tteA8iHkjf0PKso0HOUJD2og/formResponse";
+
+      function $(id) { return document.getElementById(id); }
+      function el(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      }
+      function makeCheck(entry, value, group) {
+        var lab = el("label", "check");
+        var cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.setAttribute("data-entry", entry);
+        cb.setAttribute("data-group", group);
+        cb.value = value;
+        var span = el("span", null, value);
+        lab.appendChild(cb); lab.appendChild(span);
+        return lab;
+      }
+
+      /* ============ BANGUN DAFTAR CENTANG ============ */
+      var aspekContainer = $("aspekContainer");
+      ASPEK.forEach(function (aspek, ai) {
+        var card = el("div", "card");
+        var head = el("div", "aspect-head");
+        var h = el("h3", null, aspek.nama); h.style.margin = "0";
+        var count = el("span", "aspect-count"); count.id = "count-a" + ai;
+        count.textContent = "0 indikator dipilih";
+        head.appendChild(h); head.appendChild(count);
+        card.appendChild(head);
+        aspek.tahap.forEach(function (items, ti) {
+          var sh = el("div", "stage-head stage-" + (ti + 1));
+          sh.appendChild(el("span", "dot"));
+          sh.appendChild(el("span", "stage-name", TAHAP[ti]));
+          card.appendChild(sh);
+          var list = el("div", "check-list");
+          items.forEach(function (txt) {
+            list.appendChild(makeCheck(aspek.entries[ti], txt, "a" + ai));
+          });
+          card.appendChild(list);
+        });
+        aspekContainer.appendChild(card);
+      });
+      B1_OPSI.forEach(function (t) { $("b1List").appendChild(makeCheck("entry.882950949", t, "b1")); });
+      DUKUNGAN_OPSI.forEach(function (t) { $("b2List").appendChild(makeCheck("entry.902872342", t, "b2")); });
+      C_OPSI.forEach(function (t) { $("cList").appendChild(makeCheck("entry.793778249", t, "c")); });
+
+      document.addEventListener("change", function (e) {
+        if (e.target && e.target.type === "checkbox" && e.target.getAttribute("data-group")) {
+          var g = e.target.getAttribute("data-group");
+          if (g.charAt(0) === "a") {
+            var ai = g.slice(1);
+            var n = document.querySelectorAll('input[data-group="a' + ai + '"]:checked').length;
+            $("count-a" + ai).textContent = n + " indikator dipilih";
+          }
+        }
+      });
+
+      /* ============ LANGKAH / NAVIGASI ============ */
+      var STEP_NAMES = ["Identitas", "A. Pengamatan", "B. Wawancara Guru", "C. Wawancara Kepsek", "Reviu & Kirim"];
+      var stepper = $("stepper");
+      var current = 0;
+      var stepBtns = STEP_NAMES.map(function (name, i) {
+        var b = el("button", null);
+        b.type = "button";
+        var num = el("span", "num", String(i + 1));
+        b.appendChild(num);
+        b.appendChild(document.createTextNode(name));
+        b.addEventListener("click", function () { goTo(i); });
+        stepper.appendChild(b);
+        return b;
+      });
+      var sections = Array.prototype.slice.call(document.querySelectorAll("section.step"));
+      function goTo(i) {
+        if (i > 0 && current === 0 && !validateIdentitas(false)) {
+          // tetap boleh berpindah, tetapi tandai yang kurang
+        }
+        current = i;
+        sections.forEach(function (s, si) { s.classList.toggle("current", si === i); });
+        stepBtns.forEach(function (b, bi) {
+          b.classList.toggle("active", bi === i);
+          b.classList.toggle("done", bi < i);
+        });
+        if (i === 4) buildSummary();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      document.querySelectorAll("[data-next]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (current === 0 && !validateIdentitas(true)) return;
+          goTo(Math.min(current + 1, 4));
+        });
+      });
+      document.querySelectorAll("[data-prev]").forEach(function (b) {
+        b.addEventListener("click", function () { goTo(Math.max(current - 1, 0)); });
+      });
+
+      /* ============ TANGGAL ============ */
+      var today = new Date();
+      var BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+      $("tglDisplay").textContent = today.getDate() + " " + BULAN[today.getMonth()] + " " + today.getFullYear();
+
+      /* ============ RESPONDEN -> LABEL ============ */
+      $("fResponden").addEventListener("change", function () {
+        var v = this.value;
+        var lbl = $("lblDimonev");
+        if (v === "Kepala Sekolah") lbl.innerHTML = 'Nama Kepala Sekolah yang Dimonev <span class="req">*</span>';
+        else if (v === "Guru") lbl.innerHTML = 'Nama Guru yang Dimonev <span class="req">*</span>';
+        else lbl.innerHTML = 'Nama Guru/Kepala Sekolah yang Dimonev <span class="req">*</span>';
+        $("fDimonev").placeholder = v ? "Nama lengkap " + v.toLowerCase() : "Nama lengkap";
+      });
+
+      /* ============ GPS ============ */
+      var gpsLat = null, gpsLng = null;
+      var gpsStatus = $("gpsStatus");
+      function setGpsStatus(msg, cls) {
+        gpsStatus.textContent = msg;
+        gpsStatus.className = "gps-status" + (cls ? " " + cls : "");
+      }
+      function detectGps() {
+        if (!("geolocation" in navigator)) {
+          setGpsStatus("Perangkat ini tidak mendukung GPS. Silakan isi kabupaten/kota secara manual.", "warn");
+          return;
+        }
+        setGpsStatus("Mendeteksi lokasi… izinkan akses lokasi bila diminta.");
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          gpsLat = pos.coords.latitude;
+          gpsLng = pos.coords.longitude;
+          setGpsStatus("Lokasi terdeteksi. Mencari nama kabupaten/kota…");
+          var url = "https://nominatim.openstreetmap.org/reverse?format=json&lat=" +
+            encodeURIComponent(gpsLat) + "&lon=" + encodeURIComponent(gpsLng) + "&zoom=10&addressdetails=1";
+          fetch(url, { headers: { "Accept": "application/json" } })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              var a = (data && data.address) || {};
+              var name = a.city || a.town || a.county || a.state_district || a.municipality || "";
+              if (name) {
+                $("fKab").value = name;
+                markValid("fKab");
+                setGpsStatus("Kabupaten/kota terisi otomatis dari GPS: " + name + ". Masih dapat diubah manual bila tidak sesuai.", "ok");
+              } else {
+                setGpsStatus("Lokasi terdeteksi, tetapi nama kabupaten/kota tidak ditemukan. Silakan isi manual.", "warn");
+              }
+            })
+            .catch(function () {
+              setGpsStatus("Lokasi terdeteksi, tetapi gagal memuat nama daerah. Silakan isi kabupaten/kota manual.", "warn");
+            });
+        }, function (err) {
+          if (err && err.code === 1) setGpsStatus("Izin lokasi ditolak. Silakan isi kabupaten/kota secara manual.", "warn");
+          else setGpsStatus("Lokasi belum dapat dideteksi. Silakan isi kabupaten/kota secara manual.", "warn");
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      }
+      $("btnGps").addEventListener("click", detectGps);
+      detectGps();
+
+      /* ============ VALIDASI IDENTITAS ============ */
+      var ID_FIELDS = ["fNama", "fNip", "fJabatan", "fSekolah", "fKab", "fResponden", "fDimonev"];
+      function markValid(id) {
+        var f = document.querySelector('.field[data-required="' + id + '"]');
+        if (f) f.classList.remove("invalid");
+      }
+      function validateIdentitas(scroll) {
+        var ok = true, firstBad = null;
+        ID_FIELDS.forEach(function (id) {
+          var input = $(id);
+          var wrap = document.querySelector('.field[data-required="' + id + '"]');
+          var bad = !input.value || !input.value.trim();
+          if (wrap) wrap.classList.toggle("invalid", bad);
+          if (bad) { ok = false; if (!firstBad) firstBad = input; }
+        });
+        if (!ok && scroll && firstBad) {
+          firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+          firstBad.focus({ preventScroll: true });
+        }
+        return ok;
+      }
+      ID_FIELDS.forEach(function (id) {
+        $(id).addEventListener("input", function () { markValid(id); });
+        $(id).addEventListener("change", function () { markValid(id); });
+      });
+
+      /* ============ TANDA TANGAN ============ */
+      var canvas = $("sigCanvas");
+      var ctx = canvas.getContext("2d");
+      var strokes = [];
+      var curStroke = null;
+      var drawing = false;
+      function sigHasInk() { return strokes.some(function (s) { return s.length > 1; }) || strokes.length > 0 && strokes[0].length > 0; }
+      function canvasPos(evt) {
+        var r = canvas.getBoundingClientRect();
+        return [
+          Math.round(((evt.clientX - r.left) * canvas.width / r.width) * 10) / 10,
+          Math.round(((evt.clientY - r.top) * canvas.height / r.height) * 10) / 10
+        ];
+      }
+      function redrawSig() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        ctx.strokeStyle = dark ? "#e8eef4" : "#16222e";
+        ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+        strokes.forEach(function (s) {
+          if (!s.length) return;
+          ctx.beginPath();
+          ctx.moveTo(s[0][0], s[0][1]);
+          if (s.length === 1) ctx.lineTo(s[0][0] + 0.1, s[0][1] + 0.1);
+          for (var i = 1; i < s.length; i++) ctx.lineTo(s[i][0], s[i][1]);
+          ctx.stroke();
+        });
+        $("sigPlaceholder").style.display = sigHasInk() ? "none" : "flex";
+      }
+      canvas.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        drawing = true;
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        curStroke = [canvasPos(e)];
+        strokes.push(curStroke);
+        redrawSig();
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!drawing || !curStroke) return;
+        e.preventDefault();
+        var p = canvasPos(e);
+        var last = curStroke[curStroke.length - 1];
+        var dx = p[0] - last[0], dy = p[1] - last[1];
+        if (Math.sqrt(dx * dx + dy * dy) >= 2) { curStroke.push(p); redrawSig(); }
+      });
+      function endStroke() { drawing = false; curStroke = null; }
+      canvas.addEventListener("pointerup", endStroke);
+      canvas.addEventListener("pointercancel", endStroke);
+      $("btnClearSig").addEventListener("click", function () { strokes = []; redrawSig(); });
+      if (window.matchMedia) {
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawSig);
+      }
+      redrawSig();
+
+      /* ============ RINGKASAN REVIU ============ */
+      function checkedValues(group) {
+        return Array.prototype.map.call(
+          document.querySelectorAll('input[data-group="' + group + '"]:checked'),
+          function (c) { return c.value; }
+        );
+      }
+      function sumGroup(title, items) {
+        var wrap = el("div", "sum-group");
+        wrap.appendChild(el("h4", null, title));
+        if (!items.length) { wrap.appendChild(el("p", "sum-empty", "Tidak ada yang dipilih.")); return wrap; }
+        var ul = el("ul");
+        items.forEach(function (t) { ul.appendChild(el("li", null, t)); });
+        wrap.appendChild(ul);
+        return wrap;
+      }
+      function buildSummary() {
+        var rows = [
+          ["Nama Pemonev", $("fNama").value.trim()],
+          ["NIP", $("fNip").value.trim()],
+          ["Jabatan", $("fJabatan").value],
+          ["Satuan Pendidikan", $("fSekolah").value.trim()],
+          ["Kabupaten/Kota", $("fKab").value.trim()],
+          ["Tanggal Pengisian", $("tglDisplay").textContent],
+          ["Responden", $("fResponden").value],
+          [($("fResponden").value || "Yang Dimonev"), $("fDimonev").value.trim()]
+        ];
+        var dl = $("sumIdentitas");
+        dl.innerHTML = "";
+        rows.forEach(function (r) {
+          var row = el("div", "row");
+          row.appendChild(el("dt", null, r[0]));
+          row.appendChild(el("dd", null, r[1] || "—"));
+          dl.appendChild(row);
+        });
+        var groups = $("sumGroups");
+        groups.innerHTML = "";
+        ASPEK.forEach(function (aspek, ai) {
+          var items = [];
+          aspek.tahap.forEach(function (_, ti) {
+            var per = Array.prototype.map.call(
+              document.querySelectorAll('input[data-entry="' + aspek.entries[ti] + '"]:checked'),
+              function (c) { return c.value; }
+            );
+            per.forEach(function (v) { items.push(TAHAP[ti] + ": " + v); });
+          });
+          groups.appendChild(sumGroup(aspek.nama, items));
+        });
+        var b1 = checkedValues("b1");
+        if ($("b1Lainnya").value.trim()) b1.push("Lainnya: " + $("b1Lainnya").value.trim());
+        groups.appendChild(sumGroup("B.1 Metode/Cara Guru Mengembangkan Diri", b1));
+        groups.appendChild(sumGroup("B.2 Dukungan Kepala Sekolah (Wawancara Guru)", checkedValues("b2")));
+        var cc = checkedValues("c");
+        if ($("cLainnya").value.trim()) cc.push("Lain-lain: " + $("cLainnya").value.trim());
+        groups.appendChild(sumGroup("C. Dukungan Kepala Sekolah (Wawancara Kepala Sekolah)", cc));
+        if (gpsLat != null) {
+          var g = el("div", "sum-group");
+          g.appendChild(el("h4", null, "Koordinat GPS"));
+          g.appendChild(el("p", null, gpsLat.toFixed(6) + ", " + gpsLng.toFixed(6)));
+          g.style.marginTop = "14px";
+          groups.appendChild(g);
+        }
+      }
+
+      /* ============ KIRIM ============ */
+      var submitting = false;
+      $("mainForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (submitting) return;
+        var problems = [];
+        if (!validateIdentitas(false)) problems.push("Identitas pemonev belum lengkap — periksa kembali langkah Identitas.");
+        if (!$("chkPernyataan").checked) problems.push("Checkbox pernyataan kebenaran data belum dicentang.");
+        if (!sigHasInk()) problems.push("Tanda tangan coretan belum digambar.");
+        if (!$("fNamaJelas").value.trim()) {
+          problems.push("Nama jelas pemonev belum diisi.");
+          document.querySelector('.field[data-required="fNamaJelas"]').classList.add("invalid");
+        } else {
+          document.querySelector('.field[data-required="fNamaJelas"]').classList.remove("invalid");
+        }
+        if (!$("chkIzin").checked) problems.push("Checkbox izin penerusan data ke BGTK Jambi belum dicentang.");
+
+        var alertBox = $("submitAlert");
+        if (problems.length) {
+          alertBox.innerHTML = "";
+          alertBox.appendChild(el("strong", null, "Data belum dapat dikirim:"));
+          var ul = el("ul");
+          problems.forEach(function (p) { ul.appendChild(el("li", null, p)); });
+          alertBox.appendChild(ul);
+          alertBox.classList.add("show");
+          alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        alertBox.classList.remove("show");
+
+        var p = new URLSearchParams();
+        p.append("entry.6032096", $("fNama").value.trim());
+        p.append("entry.1824145400", $("fNip").value.trim());
+        p.append("entry.496978466", $("fJabatan").value);
+        p.append("entry.1412959303", $("fSekolah").value.trim());
+        p.append("entry.1761166575", $("fKab").value.trim());
+        p.append("entry.1413663135_year", String(today.getFullYear()));
+        p.append("entry.1413663135_month", String(today.getMonth() + 1));
+        p.append("entry.1413663135_day", String(today.getDate()));
+        p.append("entry.1027240709", $("fResponden").value);
+        p.append("entry.324454526", $("fDimonev").value.trim());
+        document.querySelectorAll("input[type=checkbox][data-entry]:checked").forEach(function (cb) {
+          p.append(cb.getAttribute("data-entry"), cb.value);
+        });
+        if ($("b1Lainnya").value.trim()) p.append("entry.553635005", $("b1Lainnya").value.trim());
+        if ($("cLainnya").value.trim()) p.append("entry.1005793421", $("cLainnya").value.trim());
+        p.append("entry.53157152", TEKS_PERNYATAAN);
+        p.append("entry.1340343897", $("fNamaJelas").value.trim());
+        p.append("entry.639019175", TEKS_IZIN);
+        var sigData = { w: canvas.width, h: canvas.height, strokes: strokes };
+        p.append("entry.459390136", JSON.stringify(sigData));
+        if (gpsLat != null && gpsLng != null) {
+          p.append("entry.518584324", gpsLat + "," + gpsLng);
+        }
+
+        submitting = true;
+        var btn = $("btnSubmit");
+        btn.disabled = true;
+        btn.textContent = "Mengirim…";
+        $("sendingRow").classList.add("show");
+
+        fetch(FORM_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: p.toString()
+        }).then(function () {
+          showThanks();
+        }).catch(function () {
+          showThanks();
+        });
+      });
+
+      function showThanks() {
+        $("sendingRow").classList.remove("show");
+        document.querySelector("nav.stepper").style.display = "none";
+        $("mainForm").style.display = "none";
+        var nama = $("fNama").value.trim();
+        var sekolah = $("fSekolah").value.trim();
+        $("thanksText").textContent =
+          "Data pengamatan" + (sekolah ? " di " + sekolah : "") +
+          " telah terkirim dan tercatat" + (nama ? " atas nama " + nama : "") +
+          ". Dinas Pendidikan Kota Sungai Penuh akan meneruskannya ke BGTK Jambi. Terima kasih atas partisipasi Bapak/Ibu.";
+        $("thanksView").hidden = false;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      $("btnAgain").addEventListener("click", function () { window.location.reload(); });
+
+      goTo(0);
+    </script>
+  </body>
+</html>
